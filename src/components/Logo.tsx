@@ -18,8 +18,8 @@ const Logo: React.FC<LogoProps> = ({ className = '', size = 24 }) => {
       {/* 渐变定义 */}
       <defs>
         <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style={{ stopColor: '#6366f1', stopOpacity: 1 }} />
-          <stop offset="100%" style={{ stopColor: '#8b5cf6', stopOpacity: 1 }} />
+          <stop offset="0%" style={{ stopColor: 'var(--color-indigo-600)', stopOpacity: 1 }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-indigo-400)', stopOpacity: 1 }} />
         </linearGradient>
       </defs>
       
@@ -36,8 +36,8 @@ const Logo: React.FC<LogoProps> = ({ className = '', size = 24 }) => {
         <rect x="10" y="9" width="12" height="10" rx="2"/>
         
         {/* 眼睛 */}
-        <circle cx="13.5" cy="13" r="1.5" fill="#6366f1"/>
-        <circle cx="18.5" cy="13" r="1.5" fill="#6366f1"/>
+        <circle cx="13.5" cy="13" r="1.5" className="fill-indigo-600"/>
+        <circle cx="18.5" cy="13" r="1.5" className="fill-indigo-600"/>
         
         {/* 嘴巴 */}
         <rect x="13" y="16" width="6" height="1.5" rx="0.75" opacity="0.8"/>

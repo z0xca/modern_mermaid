@@ -211,7 +211,7 @@ const Editor: React.FC<EditorProps> = ({ code, onChange }) => {
           className="absolute inset-0 w-full h-full p-6 m-0 resize-none focus:outline-none font-mono text-sm leading-relaxed bg-transparent transition-colors duration-200 overflow-auto"
           style={{
             color: 'transparent',
-            caretColor: '#6366f1', // indigo-500
+            caretColor: 'var(--color-indigo-600)',
             wordWrap: 'break-word',
             overflowWrap: 'break-word',
             tabSize: 2,
