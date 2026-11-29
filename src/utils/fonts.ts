@@ -162,3 +162,5 @@ export const fonts: FontOption[] = [
   },
 ];
 
+export const defaultFont = fonts.find(f => f.id === 'system')!;
+
