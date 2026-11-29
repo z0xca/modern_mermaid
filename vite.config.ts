@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   const isExtension = mode === 'extension';
 
   return {
+    base: isExtension ? "/" : "/modern_mermaid/",
     plugins: [
       react(),
       tailwindcss(),
