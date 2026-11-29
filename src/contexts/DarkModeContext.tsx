@@ -9,27 +9,18 @@ const DarkModeContext = createContext<DarkModeContextType | undefined>(undefined
 
 export const DarkModeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // 从 localStorage 读取用户偏好
     const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      return saved === 'true';
-    }
-    // 默认使用浅色模式
-    return false;
+    return saved === null
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : saved === 'true';
   });
 
   useEffect(() => {
-    // 更新 DOM 类名
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    // 保存到 localStorage
-    localStorage.setItem('darkMode', isDarkMode.toString());
+    document.documentElement.classList.toggle('dark', isDarkMode);
   }, [isDarkMode]);
 
   const toggleDarkMode = () => {
+    localStorage.setItem('darkMode', (!isDarkMode).toString());
     setIsDarkMode(prev => !prev);
   };
 
