@@ -9,7 +9,7 @@
 [![Discord](https://img.shields.io/discord/YOUR_DISCORD_ID?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/tGxevHhz)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19.2-61dafb?logo=react)](https://reactjs.org/)
-[![Mermaid](https://img.shields.io/badge/Mermaid-11.12-ff3670?logo=mermaid)](https://mermaid.js.org/)
+[![Mermaid](https://img.shields.io/badge/Mermaid-11.17-ff3670?logo=mermaid)](https://mermaid.js.org/)
 
 **A modern, powerful, and beautiful Mermaid.js diagram editor and previewer**
 
@@ -175,7 +175,7 @@ pnpm build:extension
 | **TypeScript** | 5.9 | Type Safety |
 | **Vite** | 7.2 | Build Tool |
 | **Tailwind CSS** | 4.1 | Styling |
-| **Mermaid.js** | 11.12 | Diagram Rendering |
+| **Mermaid.js** | 11.17 | Diagram Rendering |
 | **Lucide React** | 0.554 | Icons |
 | **html-to-image** | 1.11 | Image Export |
 
