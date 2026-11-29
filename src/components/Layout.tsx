@@ -11,7 +11,7 @@ import Toast from './Toast';
 import { themes } from '../utils/themes';
 import type { ThemeType } from '../utils/themes';
 import { backgrounds, type BackgroundStyle } from '../utils/backgrounds';
-import { fonts, type FontOption } from '../utils/fonts';
+import { fonts, defaultFont, type FontOption } from '../utils/fonts';
 import type { AnnotationType } from '../types/annotation';
 import { useLanguage } from '../contexts/LanguageContext';
 import { X, RefreshCw } from 'lucide-react';
@@ -20,6 +20,9 @@ import { AnalyticsEvents } from '../hooks/useAnalytics';
 import { findExampleById } from '../utils/examples';
 import { generateShareURL, parseShareURL } from '../utils/compression';
 
+const getSystemDefaultTheme = (): ThemeType =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'linearDark' : 'linearLight';
+
 const Layout: React.FC = () => {
   const defaultCode = `graph TD
   A[Start] --> B{Is it working?}
@@ -27,9 +30,11 @@ const Layout: React.FC = () => {
   B -- No --> D[Debug]`;
   
   const [code, setCode] = useState<string>(defaultCode);
-  const [currentTheme, setCurrentTheme] = useState<ThemeType>('linearLight');
+  const [currentTheme, setCurrentTheme] = useState<ThemeType>(getSystemDefaultTheme);
+  // 用户显式选择主题后，不再跟随系统深浅色
+  const themePickedByUser = useRef(false);
   const [selectedBackground, setSelectedBackground] = useState<BackgroundStyle>(backgrounds[0]);
-  const [selectedFont, setSelectedFont] = useState<FontOption>(fonts[0]);
+  const [selectedFont, setSelectedFont] = useState<FontOption>(defaultFont);
   const [selectedTool, setSelectedTool] = useState<AnnotationType | 'select' | null>('select');
   const [annotationCount, setAnnotationCount] = useState<number>(0);
   const [leftPanelWidth, setLeftPanelWidth] = useState<number>(30); // 默认 30%
@@ -38,7 +43,6 @@ const Layout: React.FC = () => {
   const [showClearAnnotationsDialog, setShowClearAnnotationsDialog] = useState(false);
   const [isExtension, setIsExtension] = useState(false);
   const [loadedFromUrl, setLoadedFromUrl] = useState<boolean>(false); // 追踪是否从 URL 加载
-  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true); // 追踪是否是初始加载
   const [customStylesLoaded, setCustomStylesLoaded] = useState<boolean>(false); // 追踪是否加载了自定义背景/字体
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -225,6 +229,12 @@ const Layout: React.FC = () => {
       previous_theme: currentTheme
     });
     
+    themePickedByUser.current = true;
+    // 切换主题时重置背景/字体（除非分享链接带来了自定义样式）
+    if (theme !== currentTheme && !customStylesLoaded) {
+      setSelectedBackground(backgrounds[0]);
+      setSelectedFont(defaultFont);
+    }
     setCurrentTheme(theme);
     
     // 更新 URL 参数
@@ -310,8 +320,9 @@ const Layout: React.FC = () => {
       
       // 加载主题（在背景和字体之后）
       if (shareParams.theme) {
-        const validThemes: ThemeType[] = ['linearLight', 'linearDark', 'notion', 'ghibli', 'spotless', 'brutalist', 'glassmorphism', 'memphis', 'softPop', 'cyberpunk', 'monochrome', 'darkMinimal', 'wireframe', 'handDrawn', 'grafana', 'noir', 'material', 'aurora'];
+        const validThemes = Object.keys(themes) as ThemeType[];
         if (validThemes.includes(shareParams.theme as ThemeType)) {
+          themePickedByUser.current = true;
           setCurrentTheme(shareParams.theme as ThemeType);
           
           // 追踪从 URL 加载主题
@@ -321,9 +332,6 @@ const Layout: React.FC = () => {
           });
         }
       }
-      
-      // 标记初始加载完成
-      setIsInitialLoad(false);
       
       // 加载代码（从分享链接）
       if (shareParams.code) {
@@ -353,9 +361,6 @@ const Layout: React.FC = () => {
           });
         }
       }
-    } else {
-      // 没有 URL 参数时也要标记初始加载完成
-      setIsInitialLoad(false);
     }
   }, []); // 只在组件挂载时执行一次
 
@@ -371,13 +376,15 @@ const Layout: React.FC = () => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreen]);
 
-  // Reset background and font when theme changes (but not on initial load or if custom styles were loaded from URL)
+  // 跟随系统深浅色（用户未显式选择主题时）
   useEffect(() => {
-    if (!isInitialLoad && !customStylesLoaded) {
-      setSelectedBackground(backgrounds[0]); // Reset to default
-      setSelectedFont(fonts[0]); // Reset to default
-    }
-  }, [currentTheme, isInitialLoad, customStylesLoaded]);
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (!themePickedByUser.current) setCurrentTheme(e.matches ? 'linearDark' : 'linearLight');
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   return (
     <div className={`h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col font-sans transition-colors duration-200 ${isExtension ? 'extension-popup' : ''}`}>
